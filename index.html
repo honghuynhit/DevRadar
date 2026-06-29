@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevRadar — Engineering Reading List</title>
+  <meta name="description" content="A curated radar of elite engineering blogs, journals, and real-time tech hubs." />
+  <meta name="theme-color" content="#0D1117" />
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0D1117;
+      --surface:   #161B22;
+      --card:      #1C2634;
+      --card-hover:#223045;
+      --border:    #30363D;
+      --accent:    #58A6FF;
+      --green:     #3FB950;
+      --orange:    #F0883E;
+      --purple:    #BC8CFF;
+      --text:      #E6EDF3;
+      --muted:     #8B949E;
+      --radius:    12px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      padding: 40px 24px 32px;
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .header-left { flex: 1; min-width: 260px; }
+
+    .wordmark {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    /* Signature: live-feed pulse */
+    .pulse-ring {
+      position: relative;
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+    .pulse-ring::before,
+    .pulse-ring::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .pulse-ring::before {
+      animation: ripple 2s ease-out infinite;
+      opacity: 0;
+    }
+    .pulse-ring::after { opacity: 1; }
+
+    @keyframes ripple {
+      0%   { transform: scale(1); opacity: 0.6; }
+      100% { transform: scale(3.5); opacity: 0; }
+    }
+
+    .tagline {
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 480px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-top: 8px;
+    }
+
+    .install-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--accent);
+      color: #0D1117;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 9px 18px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: opacity .15s;
+      text-decoration: none;
+    }
+    .install-btn:hover { opacity: .85; }
+    .install-btn.hidden { display: none; }
+
+    /* ── Search + Filter bar ── */
+    .controls {
+      max-width: 1100px;
+      margin: 0 auto 28px;
+      padding: 0 24px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-wrap {
+      flex: 1;
+      min-width: 200px;
+      position: relative;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      padding: 10px 14px 10px 38px;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .search-input::placeholder { color: var(--muted); }
+    .search-input:focus { border-color: var(--accent); }
+
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 7px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .pill:hover { border-color: var(--accent); color: var(--accent); }
+    .pill.active { background: var(--accent); border-color: var(--accent); color: #0D1117; }
+
+    /* ── Category sections ── */
+    main { max-width: 1100px; margin: 0 auto; padding: 0 24px 60px; }
+
+    .category-block { margin-bottom: 48px; }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .category-label {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+    .cat-aggregators  .category-label { background: rgba(88,166,255,.15); color: var(--accent); }
+    .cat-publications .category-label { background: rgba(63,185,80,.15);  color: var(--green); }
+    .cat-bigtech      .category-label { background: rgba(240,136,62,.15); color: var(--orange); }
+
+    .category-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .divider {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Grid ── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      transition: background .18s, border-color .18s, transform .18s;
+      text-decoration: none;
+      color: inherit;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      transition: border-color .18s;
+      pointer-events: none;
+    }
+    .card:hover { background: var(--card-hover); transform: translateY(-2px); }
+    .card:hover::after { border-color: var(--accent-hover, var(--accent)); }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .favicon-wrap {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .favicon-wrap img { width: 20px; height: 20px; object-fit: contain; }
+
+    .card-ext-icon {
+      color: var(--muted);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .card-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      flex: 1;
+    }
+
+    .card-url {
+      font-size: 12px;
+      color: var(--accent);
+      letter-spacing: .01em;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: 4px;
+      align-self: flex-start;
+    }
+    .cat-aggregators  .card-tag { background: rgba(88,166,255,.12); color: var(--accent); }
+    .cat-publications .card-tag { background: rgba(63,185,80,.12);  color: var(--green); }
+    .cat-bigtech      .card-tag { background: rgba(240,136,62,.12); color: var(--orange); }
+
+    /* ── No results ── */
+    .no-results {
+      text-align: center;
+      padding: 64px 24px;
+      color: var(--muted);
+      display: none;
+    }
+    .no-results.visible { display: block; }
+    .no-results p { margin-top: 12px; font-size: 14px; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+      font-size: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: 'Space Grotesk', sans-serif;
+      transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+      z-index: 999;
+      white-space: nowrap;
+      box-shadow: 0 8px 32px rgba(0,0,0,.4);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .cards-grid { grid-template-columns: 1fr; }
+      header { padding: 28px 16px 20px; }
+      .controls { padding: 0 16px; }
+      main { padding: 0 16px 48px; }
+    }
+
+    /* Respect reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .pulse-ring::before { animation: none; }
+      .card { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="wordmark">
+      <div class="pulse-ring"></div>
+      DevRadar
+    </div>
+    <p class="tagline">Your curated radar of elite engineering blogs, journals & real-time tech hubs.</p>
+  </div>
+  <div class="header-right">
+    <button class="install-btn hidden" id="installBtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Install App
+    </button>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="search-wrap">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input class="search-input" id="searchInput" type="text" placeholder="Search sites…" autocomplete="off" />
+  </div>
+  <div class="filter-pills">
+    <button class="pill active" data-filter="all">All</button>
+    <button class="pill" data-filter="aggregators">Aggregators</button>
+    <button class="pill" data-filter="publications">Publications</button>
+    <button class="pill" data-filter="bigtech">Big Tech</button>
+  </div>
+</div>
+
+<main id="mainContent">
+  <!-- Aggregators -->
+  <div class="category-block cat-aggregators" data-category="aggregators">
+    <div class="category-header">
+      <span class="category-label">Category 01</span>
+      <span class="category-title">Aggregators & Real-Time News Hubs</span>
+      <div class="divider"></div>
+    </div>
+    <div class="cards-grid">
+
+      <a class="card" href="https://www.infoq.com/" target="_blank" rel="noopener"
+         data-name="InfoQ" data-desc="A premier community-driven news and media platform focusing on emerging trends and practical innovations in software development. It features tech news, long-form articles, audio presentations, and video deep dives on application architecture, cloud infrastructure, AI scaling, and data layers.">
+        <div class="card-top">
+          <div class="favicon-wrap">
+            <img src="https://www.google.com/s2/favicons?sz=40&domain=infoq.com" alt="" />
+          </div>
+          <svg class="card-ext-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </div>
+        <div>
+          <div class="card-name">InfoQ</div>
+          <div class="card-url">infoq.com</div>
+        </div>
+        <p class="card-desc">Community-driven platform for software engineering trends — architecture, cloud, AI scaling, long-form articles, audio, and video deep dives.</p>
+        <span class="card-tag">News Hub</span>
+      </a>
+
+      <a class="card" href="https://www.engineeringblogs.dev/" target="_blank" rel="noopener"
+         data-name="Engineering Blogs Dev" data-desc="A highly clean, aggregated stream tracking the latest technical publications straight from engineering divisions at major tech firms such as Meta, Netflix, Pinterest, and Stripe. Perfect for observing real-world production incidents, system migrations, and optimization frameworks as they happen.">
+        <div class="card-top">
+          <div class="favicon-wrap">
+            <img src="https://www.google.com/s2/favicons?sz=40&domain=engineeringblogs.dev" alt="" />
+          </div>
+          <svg class="card-ext-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </div>
+        <div>
+          <div class="card-name">Engineering Blogs Dev</div>
+          <div class="card-url">engineeringblogs.dev</div>
+        </div>
+        <p class="card-desc">Aggregated stream of live posts from Meta, Netflix, Pinterest, Stripe engineering teams — real production incidents, migrations, and optimizations.</p>
+        <span class="card-tag">Aggregator</span>
+      </a>
+
+      <a class="card" href="https://dev.to/" target="_blank" rel="noopener"
+         data-name="DEV Community" data-desc="An open, highly collaborative social platform for developers to share technical articles, tutorials, open-source projects, and career experiences. It acts as an ongoing global roundtable where engineers discuss daily challenges and emerging tools.">
+        <div class="card-top">
+          <div class="favicon-wrap">
+            <img src="https://www.google.com/s2/favicons?sz=40&domain=dev.to" alt="" />
+          </div>
+          <svg class="card-ext-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </div>
+        <div>
+          <div class="card-name">DEV Community</div>
+          <div class="card-url">dev.to</div>
+        </div>
+        <p class="card-desc">Collaborative social hub for developers — tutorials, open-source, career stories, and a global roundtable on daily engineering challenges.</p>
+        <span class="card-tag">Community</span>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- Publications -->
+  <div class="category-block cat-publications" data-category="publications">
+    <div class="category-header">
+      <span class="category-label">Category 02</span>
+      <span class="category-title">In-Depth Technical Publications & Newsletters</span>
+      <div class="divider"></div>
+    </div>
+    <div class="cards-grid">
+
+      <a class="card" href="https://blog.pragmaticengineer.com/" target="_blank" rel="noopener"
+         data-name="The Pragmatic Engineer" data-desc="The number-one independent newsletter for software engineers and tech leaders. It offers deep analytical reporting on industry tech trends, hiring landscapes, big tech restructuring, tools analysis, and pragmatic advice on architectural execution.">
+        <div class="card-top">
+          <div class="favicon-wrap">
+            <img src="https://www.google.com/s2/favicons?sz=40&domain=blog.pragmaticengineer.com" alt="" />
+          </div>
+          <svg class="card-ext-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </div>
+        <div>
+          <div class="card-name">The Pragmatic Engineer</div>
+          <div class="card-url">blog.pragmaticengineer.com</div>
+        </div>
+        <p class="card-desc">The #1 independent newsletter for engineers and tech leaders — industry trends, hiring, big tech restructuring, and architectural deep dives by Gergely Orosz.</p>
+        <span class="card-tag">Newsletter</span>
+      </a>
+
+      <a class="card" href="https://newsletter.systemdesigncodex.com/" target="_blank" rel="noopener"
+         data-name="ByteByteGo & System Design Codex" data-desc="An excellent visual-first learning resource focused entirely on complex system design, large-scale backend infrastructure, and network protocols. It strips down massive architectural layouts into easily digestible, highly scannable diagrams and explanations.">
+        <div class="card-top">
+          <div class="favicon-wrap">
+            <img src="https://www.google.com/s2/favicons?sz=40&domain=newsletter.systemdesigncodex.com" alt="" />
+          </div>
+          <svg class="card-ext-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </div>
+        <div>
+          <div class="card-name">ByteByteGo / System Design Codex</div>
+          <div class="card-url">systemdesigncodex.com</div>
+        </div>
+        <p class="card-desc">Visual-first system design content by Alex Xu — large-scale backend infrastructure and network protocols broken into scannable diagrams.</p>
+        <span class="card-tag">System Design</span>
+      </a>
+
+      <a class="card" href="https://plainenglish.io/" target="_blank" rel="noopener"
+         data-name="In Plain English & Stackademic" data-desc="A multi-publication content hub containing thousands of technical articles written by global developers. It specializes in unpacking complex web frameworks, DevOps methodologies, database scaling solutions, and programming ecosystems into direct, plain language.">
+        <div class="card-top">
+          <div class="favicon-wrap">
+            <img src="https://www.google.com/s2/favicons?sz=40&domain=plainenglish.io" alt="" />
+          </div>
+          <svg class="card-ext-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </div>
+        <div>
+          <div class="card-name">In Plain English & Stackademic</div>
+          <div class="card-url">plainenglish.io</div>
+        </div>
+        <p class="card-desc">Multi-publication hub with thousands of articles — web frameworks, DevOps, database scaling, and programming ecosystems in plain language.</p>
+        <span class="card-tag">Publication</span>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- Big Tech -->
+  <div class="category-block cat-bigtech" data-category="bigtech">
+    <div class="category-header">
+      <span class="category-label">Category 03</span>
+      <span class="category-title">Flagship Big Tech Engineering Journals</span>
+      <div class="divider"></div>
+    </div>
+    <div class="cards-grid">
+
+      <a class="card" href="https://netflixtechblog.com/" target="_blank" rel="noopener"
+         data-name="Netflix TechBlog" data-desc="The definitive industry reference point for microservices optimization, real-time data streaming, cloud infrastructure resilience, data mesh strategies, and global-scale data validation frameworks.">
+        <div class="card-top">
+          <div class="favicon-wrap">
+            <img src="https://www.google.com/s2/favicons?sz=40&domain=netflixtechblog.com" alt="" />
+          </div>
+          <svg class="card-ext-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </div>
+        <div>
+          <div class="card-name">Netflix TechBlog</div>
+          <div class="card-url">netflixtechblog.com</div>
+        </div>
+        <p class="card-desc">The definitive reference for microservices, real-time data streaming, cloud resilience, data mesh, and global-scale infrastructure — straight from Netflix engineering.</p>
+        <span class="card-tag">Engineering Journal</span>
+      </a>
+
+      <a class="card" href="https://engineering.fb.com/" target="_blank" rel="noopener"
+         data-name="Meta Engineering Blog" data-desc="Meta's main research and technical outlet. It provides deep architectural deep dives into hyper-scale data ingestion pipelines, infrastructure stress testing, machine learning applications, and security and privacy infrastructure layouts.">
+        <div class="card-top">
+          <div class="favicon-wrap">
+            <img src="https://www.google.com/s2/favicons?sz=40&domain=engineering.fb.com" alt="" />
+          </div>
+          <svg class="card-ext-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </div>
+        <div>
+          <div class="card-name">Meta Engineering Blog</div>
+          <div class="card-url">engineering.fb.com</div>
+        </div>
+        <p class="card-desc">Meta's technical outlet — hyper-scale data ingestion, ML applications, infrastructure stress testing, and security/privacy architecture at planetary scale.</p>
+        <span class="card-tag">Engineering Journal</span>
+      </a>
+
+    </div>
+  </div>
+
+  <div class="no-results" id="noResults">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto;color:var(--muted)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <p>No sites match that search.</p>
+  </div>
+</main>
+
+<footer>
+  DevRadar — your personal engineering reading list &nbsp;·&nbsp; <span id="siteCount">8</span> sites curated
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── PWA Install prompt ──
+  let deferredPrompt;
+  const installBtn = document.getElementById('installBtn');
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.classList.remove('hidden');
+  });
+
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') showToast('App installed! ✓');
+    deferredPrompt = null;
+    installBtn.classList.add('hidden');
+  });
+
+  window.addEventListener('appinstalled', () => {
+    installBtn.classList.add('hidden');
+    showToast('DevRadar installed successfully!');
+  });
+
+  // ── Service Worker ──
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  // ── Search & Filter ──
+  const searchInput  = document.getElementById('searchInput');
+  const pills        = document.querySelectorAll('.pill');
+  const blocks       = document.querySelectorAll('.category-block');
+  const noResults    = document.getElementById('noResults');
+  let activeFilter   = 'all';
+
+  function applyFilters() {
+    const q = searchInput.value.toLowerCase().trim();
+    let totalVisible = 0;
+
+    blocks.forEach(block => {
+      const cat = block.dataset.category;
+      const catMatch = activeFilter === 'all' || activeFilter === cat;
+
+      const cards = block.querySelectorAll('.card');
+      let blockVisible = 0;
+
+      cards.forEach(card => {
+        const name = card.dataset.name.toLowerCase();
+        const desc = card.dataset.desc.toLowerCase();
+        const url  = card.href.toLowerCase();
+        const textMatch = !q || name.includes(q) || desc.includes(q) || url.includes(q);
+        const visible = catMatch && textMatch;
+        card.style.display = visible ? '' : 'none';
+        if (visible) blockVisible++;
+      });
+
+      block.style.display = blockVisible > 0 ? '' : 'none';
+      totalVisible += blockVisible;
+    });
+
+    noResults.classList.toggle('visible', totalVisible === 0);
+  }
+
+  searchInput.addEventListener('input', applyFilters);
+
+  pills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      pills.forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      activeFilter = pill.dataset.filter;
+      applyFilters();
+    });
+  });
+
+  // ── Toast ──
+  function showToast(msg, duration = 3000) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), duration);
+  }
+
+  // ── Copy URL on Ctrl/Cmd+click ──
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        navigator.clipboard.writeText(card.href).then(() => {
+          showToast('Link copied to clipboard!');
+        });
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
